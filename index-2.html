@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Académie du Français</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3e8;--card:#fffdf7;--ink:#17203d;--blue:#14286b;--gold:#a98425;--red:#8a2238;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1130;--card:#111b45;--ink:#eee8d6;--blue:#0f1c55;--gold:#d8b65a;--red:#e58a9c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 'EB Garamond',Georgia,serif}
+header{background:var(--blue);color:#f6e7b4;text-align:center;padding:28px 12px 20px;border-bottom:6px double #c9a544}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:2.6rem;margin:0}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+main{max-width:760px;margin:auto;padding:20px 14px 60px}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;padding:18px;margin:0 0 24px}
+button,input,textarea,.file{font:inherit;border:1px solid var(--gold);padding:8px 14px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.main,nav button.on{background:#c9a544;color:#101a45}
+nav button{background:transparent;color:#f6e7b4}
+textarea,.wide{width:100%;margin:6px 0}
+:focus-visible{outline:3px solid var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.q{font:600 1.6rem/1.35 'Cormorant Garamond',Georgia,serif}
+.a{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--gold);padding:6px;vertical-align:top}
+svg{width:100%;height:auto}
+.scene{width:230px;height:110px;fill:none;stroke:#e5c56b;stroke-width:2}
+.star{fill:#fff3bd;stroke:none;animation:blink 2s infinite alternate}
+.flag rect{stroke:none;animation:wave 1.6s ease-in-out infinite alternate}
+.crown{animation:bob 2.5s ease-in-out infinite alternate}
+.fall{position:fixed;top:-30px;color:#c9a544;opacity:.45;pointer-events:none;animation:fall linear infinite}
+.burst{position:fixed;left:50%;top:55%;color:#c9a544;font-size:1.8rem;pointer-events:none;animation:burst 1s ease-out forwards}
+.q{animation:in .5s ease-out}
+#curve path:nth-of-type(3){stroke-dasharray:1;animation:draw 3s ease-out}
+@keyframes blink{from{opacity:.1}}
+@keyframes wave{to{transform:translateY(4px)}}
+@keyframes bob{to{transform:translateY(-7px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fall,.burst{display:none}}
+</style>
+</head>
+<body>
+<header>
+<svg class="scene" viewBox="0 0 230 110" aria-hidden="true">
+<path d="M115 5V18M109 105Q115 80 121 105M85 105Q108 70 112 18H118Q122 70 145 105M99 78H131M106 50H124"/>
+<g class="flag"><path d="M25 105V35"/><rect x="26" y="36" width="13" height="26" fill="#3157c9"/><rect x="39" y="36" width="13" height="26" fill="#fff" style="animation-delay:.25s"/><rect x="52" y="36" width="13" height="26" fill="#d6334c" style="animation-delay:.5s"/></g>
+<path class="crown" d="M168 75L163 47L179 60L188 40L197 60L213 47L208 75Z"/>
+<circle class="star" cx="80" cy="20" r="2"/><circle class="star" cx="150" cy="30" r="3" style="animation-delay:.7s"/><circle class="star" cx="100" cy="42" r="2" style="animation-delay:1.3s"/><circle class="star" cx="205" cy="18" r="2" style="animation-delay:.3s"/></svg>
+<h1>Académie du Français</h1>
+<div>Ôn đúng lúc, nhớ thật lâu</div>
+<nav></nav>
+</header>
+<main>
+<section id="today">
+ <div class="box"><h2 id="count"></h2><div id="study"></div></div>
+ <div class="box"><h2>Sơ đồ lãng quên</h2><div id="curve"></div>
+ <p>Đường đứt: học một lần. Đường liền: ôn vào ngày 1, 3, 7, 14, 30. Đây là mô hình minh hoạ, không phải số đo trí nhớ của bạn.</p></div>
+ <div class="box"><h2>Lịch 14 ngày tới</h2><div class="scroll"><table id="plan"></table></div>
+ <div class="row">Giờ nhắc <input type="time" id="time"><button id="notify">Bật thông báo</button><button id="ics">Tải lịch nhắc (.ics)</button></div>
+ <p>Thông báo web chỉ hiện khi trang đang mở. Thêm file .ics vào Google Calendar hoặc lịch điện thoại để được nhắc cả khi đã đóng trang.</p></div>
+</section>
+<section id="docs">
+ <div class="box"><h2>Tải bài của bạn lên</h2>
+ <p>PDF, DOCX hoặc TXT. Trang đọc file ngay trên máy bạn, lấy các lỗi dạng “sai” → đúng, điểm từng tiêu chí và câu có từ nối để tạo thẻ.</p>
+ <input type="file" id="file" class="wide" accept=".pdf,.docx,.txt" multiple>
+ <div id="report" aria-live="polite"></div></div>
+</section>
+<section id="method">
+ <div class="box"><h2>Tư duy tuyến tính: mỗi buổi 25 phút</h2>
+ <ol><li>Ôn thẻ đến hạn trước khi học bài mới.</li><li>Đọc lỗi mới và tự nói ra quy tắc.</li><li>Che đáp án, viết lại câu đúng.</li><li>Viết 3 câu mới dùng quy tắc đó.</li><li>Dành 5 phút cuối soát chủ ngữ, động từ, giống và số.</li></ol>
+ <div class="row"><span class="q" id="clock">25:00</span><button id="pomo">Bắt đầu / dừng</button><button id="reset">Đặt lại</button></div></div>
+ <div class="box"><h2>Tư duy phản biện: trước khi nộp bài</h2>
+ <label><input type="checkbox"> Đã trả lời đủ mọi ý trong đề?</label><br>
+ <label><input type="checkbox"> Mỗi ý có ví dụ cụ thể, không mơ hồ?</label><br>
+ <label><input type="checkbox"> Từ nối đúng quan hệ (thêm ý, đối lập, hệ quả)?</label><br>
+ <label><input type="checkbox"> Đã xét mặt trái và có kết luận?</label><br>
+ <label><input type="checkbox"> Thư có formule de congé?</label></div>
+ <div class="box"><h2>Kỹ thuật Feynman</h2><p>Giải thích một lỗi bằng tiếng Việt như đang dạy bạn mình. Chỗ nào ngập ngừng là chỗ cần học lại.</p><textarea id="feyn" rows="4" placeholder="Ví dụ: Sau giới từ de, động từ để nguyên mẫu vì…"></textarea></div>
+</section>
+<section id="cards">
+ <div class="box"><h2>Kho thẻ</h2>
+ <div class="row"><button id="export">Sao lưu</button><label class="file">Khôi phục <input type="file" id="import" accept=".json"></label></div>
+ <div class="scroll"><table id="list"></table></div></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),DAY=864e5,STEPS=[1,3,7,14,30,60];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const day=(n=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime()};
+const make=(q,a,note='',type='err')=>({q,a,note,type,step:0,due:day()});
+let cards=load('cards',null)||[
+ make('je me permet','je me permets','Ngôi je thêm -s'),
+ make('afin de exprimer','afin d’exprimer','Élision trước nguyên âm'),
+ make('au lieu de restent','au lieu de rester','Sau giới từ de là nguyên mẫu'),
+ make('mon quotidien professionnelle','mon quotidien professionnel','Quotidien là giống đực'),
+ make('ce qui permet lui de suivre','ce qui lui permet de suivre','Đại từ đứng trước động từ'),
+ make('un condition','une condition','Condition là giống cái'),
+ make('Les enfants a tendance','Les enfants ont tendance','Chủ ngữ số nhiều'),
+ make('en comparison avec','par rapport à','Tránh anglicisme'),
+ make('Certes, je comprends vos dépenses ; _____, des solutions existent.','néanmoins','Certes đi cặp với từ đối lập','cloze')];
+
+/* Ôn tập */
+let shown;
+function review(){
+ const due=cards.filter(c=>c.due<=day());
+ $('#count').textContent=due.length?`Hôm nay còn ${due.length} thẻ`:'Bạn đã ôn xong hôm nay';
+ if(!due.length){$('#study').innerHTML='<p>Très bien ! Hãy viết một đoạn ngắn hoặc tải bài mới lên.</p>';return}
+ /* xen kẽ: chọn ngẫu nhiên */
+ shown=due[Math.random()*due.length|0];
+ $('#study').innerHTML=`<p>${shown.type=='cloze'?'Điền từ còn thiếu':'Câu này sai, hãy sửa lại'}</p><p class="q">${esc(shown.q)}</p>
+ <textarea id="ans" rows="2" placeholder="Tự nhớ và gõ đáp án"></textarea><textarea id="why" rows="2" placeholder="Phản biện: vì sao? Quy tắc nào áp dụng?"></textarea>
+ <button class="main" id="show">Xem đáp án</button><div id="out"></div>`;
+ $('#show').onclick=()=>{
+  const n=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[.,;:!?…]/g,'').trim();
+  $('#show').hidden=true;
+  $('#out').innerHTML=`<p>${n($('#ans').value)==n(shown.a)?'✅ Trùng khớp.':'So lại với đáp án:'} <span class="a">${esc(shown.a)}</span><br>${esc(shown.note)}</p>
+  <div class="row"><button data-r="0">Quên</button><button data-r="1">Khó (mai ôn lại)</button><button data-r="2" class="main">Nhớ (sau ${STEPS[Math.min(shown.step,5)]} ngày)</button></div>`;
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+   const r=+b.dataset.r;
+   if(r==0)shown.step=0;
+   else if(r==1)shown.due=day(1);
+   else{shown.due=day(STEPS[Math.min(shown.step,5)]);shown.step++}
+   update();
+  });
+ };
+}
+function update(){
+ save('cards',cards);review();
+ $('#plan').innerHTML=[...Array(14)].map((_,i)=>{
+  const n=cards.filter(c=>i?c.due==day(i):c.due<=day()).length;
+  return `<tr><td>${new Date(day(i)).toLocaleDateString('vi-VN',{weekday:'short',day:'numeric',month:'numeric'})}</td><td>${n?n+' thẻ':'Viết 3 câu mới'}</td></tr>`}).join('');
+ $('#list').innerHTML=cards.map((c,i)=>`<tr><td>${esc(c.q)}<br><span class="a">${esc(c.a)}</span></td><td><button data-d="${i}">Xoá</button></td></tr>`).join('');
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cards.splice(b.dataset.d,1);update()});
+}
+
+/* Phân tích tài liệu */
+async function read(f){
+ const buf=await f.arrayBuffer();
+ if(/\.pdf$/i.test(f.name)){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;let t='';
+  for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('')+'\n'}
+  return t;
+ }
+ if(/\.docx$/i.test(f.name))return(await mammoth.extractRawText({arrayBuffer:buf})).value;
+ return new TextDecoder().decode(buf);
+}
+function analyse(text){
+ const t=text.normalize('NFC').replace(/\s+/g,' '),found=[];
+ for(const m of t.matchAll(/[“"]([^“”"]{2,90})[”"]\s*→\s*([^“”"(→]{2,110}?)\s*(?:\(([^)]{0,220})\)|(?=[-•●]?\s*[“"]|Pattern|Compétence|$))/g))
+  found.push(make(m[1],m[2].replace(/[\s\-•]+$/,''),m[3]||''));
+ const link=/(néanmoins|toutefois|cependant|en revanche|c’est pourquoi|par conséquent|par ailleurs|en effet|certes)/i;
+ let n=0;
+ for(const s of t.match(/[A-ZÀ-Ü][^.!?→]{30,180}[.!?]/g)||[]){
+  if(n<8&&link.test(s)&&!/[ăđơưạảấầậắặẹẻẽếềệịọỏốồộớờợụủứừự]/i.test(s)){
+   const w=s.match(link)[0];found.push(make(s.replace(w,'_____'),w,'Từ nối lập luận','cloze'));n++}
+ }
+ const scores=[...t.matchAll(/(Réalisation de la tâche|Cohérence[^:]{0,20}|Adéquation sociolinguistique|Lexique|Morphosyntaxe)\s*:\s*(\d)\s*\/\s*5/g)].map(m=>[m[1],+m[2]]);
+ return{found,scores};
+}
+const TIPS={R:'gạch đầu dòng từng yêu cầu của đề trước khi viết',C:'lập dàn ý, mỗi đoạn một ý và chọn từ nối trước',A:'học thuộc công thức thư và tránh văn nói, anglicisme',L:'học từ theo cụm, mỗi ngày đặt 3 câu',M:'soát từng động từ và hợp giống/số trong 5 phút cuối'};
+$('#file').onchange=async e=>{
+ $('#report').innerHTML='';
+ for(const f of e.target.files){
+  let html;
+  try{
+   const{found,scores}=analyse(await read(f));
+   const fresh=found.filter(c=>!cards.some(x=>x.q==c.q&&x.a==c.a));
+   /* tối đa 10 thẻ mới mỗi ngày để tránh quá tải */
+   fresh.forEach((c,i)=>c.due=day(i/10|0));cards.push(...fresh);
+   const min=Math.min(...scores.map(s=>s[1]));
+   html=`<h3>${esc(f.name)}</h3><p>Thêm ${fresh.length} thẻ (${fresh.filter(c=>c.type=='err').length} lỗi, ${fresh.filter(c=>c.type=='cloze').length} từ nối), chia tối đa 10 thẻ mỗi ngày.</p>`+
+   (scores.length?'<p>'+scores.map(s=>`${esc(s[0])}: <b>${s[1]}/5</b>`).join('<br>')+'</p><p><b>Ưu tiên:</b></p><ul>'+scores.filter(s=>s[1]==min).map(s=>`<li>${esc(s[0])}: ${TIPS[s[0][0]]}</li>`).join('')+'</ul>':'<p>Không thấy bảng điểm trong file.</p>')+
+   (found.length?'':'<p>Chưa tìm thấy nội dung tạo thẻ. File scan ảnh không đọc được.</p>');
+  }catch(err){html=`<p class="a">Không đọc được ${esc(f.name)}. Kiểm tra định dạng và kết nối mạng.</p>`}
+  $('#report').insertAdjacentHTML('beforeend',html);update();
+ }
+ e.target.value='';
+};
+
+/* Điều hướng, đường cong, nhắc học, Pomodoro, sao lưu */
+[['today','Hôm nay'],['docs','Tài liệu'],['method','Phương pháp'],['cards','Kho thẻ']].forEach(([id,name],i)=>{
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(x=>x.classList.remove('on'));$('#'+id).classList.add('on');b.classList.add('on')};
+ $('nav').append(b);if(!i)b.click();
+});
+const path=rev=>{let p='',last=0,s=1.5;for(let d=0;d<=45;d+=.5){if(rev&&[1,3,7,14,30].includes(d)){last=d;s*=2.5}p+=`${p?'L':'M'}${20+d*12},${170-150*Math.exp(-(d-last)/s)} `}return p};
+$('#curve').innerHTML=`<svg viewBox="0 0 580 195" fill="none" stroke="currentColor" role="img" aria-label="Đường cong lãng quên"><path d="M20 10V170H570"/><path d="${path()}" stroke-dasharray="5"/><path d="${path(true)}" style="stroke:var(--gold)" stroke-width="3"/><g fill="currentColor" stroke="none">${[1,7,14,30,45].map(d=>`<text x="${12+d*12}" y="190">${d}</text>`).join('')}</g></svg>`;
+function download(name,body){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body]));a.download=name;a.click()}
+$('#time').value=load('time','20:00');$('#time').onchange=e=>save('time',e.target.value);
+$('#notify').onclick=async()=>{const p='Notification'in window?await Notification.requestPermission():'';$('#notify').textContent=p=='granted'?'Đã bật thông báo':'Trình duyệt chưa cho phép'};
+$('#ics').onclick=()=>{const d=new Date(),s=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+($('#time').value||'20:00').replace(':','')+'00';
+ download('lich-on-phap.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Academie//VI','BEGIN:VEVENT','UID:'+Date.now()+'@academie','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+s,'DURATION:PT25M','RRULE:FREQ=DAILY;COUNT=90','SUMMARY:Ôn tiếng Pháp ⚜','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Đến giờ ôn tiếng Pháp','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'))};
+setInterval(()=>{const d=new Date(),due=cards.filter(c=>c.due<=day()).length;
+ if(due&&d.toTimeString().slice(0,5)>=$('#time').value&&load('sent',0)!=day()&&window.Notification&&Notification.permission=='granted'){
+  try{new Notification('Académie du Français',{body:`Bạn có ${due} thẻ cần ôn`});save('sent',day())}catch(e){}}},30000);
+let left=1500,tick;
+const clock=()=>$('#clock').textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;
+$('#pomo').onclick=()=>{if(tick){clearInterval(tick);tick=0;return}let end=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));clock();if(!left){clearInterval(tick);tick=0;$('#clock').textContent='Nghỉ 5 phút!';left=1500}},500)};
+$('#reset').onclick=()=>{clearInterval(tick);tick=0;left=1500;clock()};
+$('#feyn').value=load('feyn','');$('#feyn').oninput=e=>save('feyn',e.target.value);
+$('#export').onclick=()=>download('the-tieng-phap.json',JSON.stringify(cards));
+$('#import').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;cards=d;update()}catch(x){e.target.after(' File không hợp lệ')}};
+update();
+/* Hình động */
+for(let i=0;i<12;i++){const s=document.createElement('span');s.className='fall';s.textContent='⚜';s.setAttribute('aria-hidden','true');
+ s.style.cssText=`left:${i*8+Math.random()*5}%;animation-duration:${12+Math.random()*10}s;animation-delay:-${Math.random()*20}s;font-size:${12+Math.random()*14}px`;document.body.append(s)}
+$('#curve path:nth-of-type(3)').setAttribute('pathLength',1);
+document.addEventListener('click',e=>{if(e.target.dataset.r!='2')return;
+ for(let i=0;i<18;i++){const s=document.createElement('span'),a=i/18*6.28;s.className='burst';s.textContent=i%2?'⚜':'✦';
+  s.style.setProperty('--x',Math.cos(a)*180+'px');s.style.setProperty('--y',Math.sin(a)*180+'px');document.body.append(s);setTimeout(()=>s.remove(),1000)}});
+</script>
+</body>
+</html>
